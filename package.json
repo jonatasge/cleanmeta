@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Removedor 100% local de metadados e assinaturas de IA (C2PA, JUMBF, UUID, EXIF, XMP) para fotos e vídeos.",
+  "description": "100% local in-browser metadata and AI signature remover (C2PA, JUMBF, UUID, EXIF, XMP) for photos and videos.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

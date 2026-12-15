@@ -5,29 +5,29 @@ import { createBatchZip, deduplicateFileName } from '../src/services/zip-exporte
 import { buildSampleJpeg, buildSamplePng } from './fixtures/binary-builders';
 
 describe('zip-exporter', () => {
-  it('deduplica nomes repetidos preservando extensões', () => {
+  it('deduplicates repeated filenames while preserving extensions', () => {
     const used = new Set<string>();
-    expect(deduplicateFileName('foto.jpg', used)).toBe('foto.jpg');
-    expect(deduplicateFileName('foto.jpg', used)).toBe('foto (2).jpg');
-    expect(deduplicateFileName('foto.jpg', used)).toBe('foto (3).jpg');
+    expect(deduplicateFileName('photo.jpg', used)).toBe('photo.jpg');
+    expect(deduplicateFileName('photo.jpg', used)).toBe('photo (2).jpg');
+    expect(deduplicateFileName('photo.jpg', used)).toBe('photo (3).jpg');
   });
 
-  it('gera arquivo .zip com os nomes originais por padrão (sem sufixo e sem relatório JSON)', async () => {
+  it('creates a valid .zip using original filenames by default (no suffix and no JSON report)', async () => {
     const jpgRes = await cleanImageBuffer(
       buildSampleJpeg({ withC2pa: true }),
-      'foto.jpg',
+      'photo.jpg',
       'image/jpeg',
       { preserveColorProfile: true, preferFastVideoStrip: true }
     );
     const dupJpgRes = await cleanImageBuffer(
       buildSampleJpeg({ withExif: true }),
-      'foto.jpg',
+      'photo.jpg',
       'image/jpeg',
       { preserveColorProfile: true, preferFastVideoStrip: true }
     );
     const pngRes = await cleanImageBuffer(
       buildSamplePng({ withCabx: true }),
-      'arte.png',
+      'art.png',
       'image/png',
       { preserveColorProfile: true, preferFastVideoStrip: true }
     );
@@ -37,28 +37,28 @@ describe('zip-exporter', () => {
     const fileNames = Object.keys(loaded.files);
 
     expect(fileNames).toHaveLength(3);
-    expect(fileNames).toContain('foto.jpg');
-    expect(fileNames).toContain('foto (2).jpg');
-    expect(fileNames).toContain('arte.png');
+    expect(fileNames).toContain('photo.jpg');
+    expect(fileNames).toContain('photo (2).jpg');
+    expect(fileNames).toContain('art.png');
     expect(fileNames).not.toContain('relatorio-limpeza.json');
   });
 
-  it('aplica sufixo _clean nos nomes do .zip quando addCleanSuffix está ativo', async () => {
+  it('applies _clean suffix to .zip filenames when addCleanSuffix is enabled', async () => {
     const jpgRes = await cleanImageBuffer(
       buildSampleJpeg({ withC2pa: true }),
-      'foto.jpg',
+      'photo.jpg',
       'image/jpeg',
       { preserveColorProfile: true, preferFastVideoStrip: true }
     );
     const dupJpgRes = await cleanImageBuffer(
       buildSampleJpeg({ withExif: true }),
-      'foto.jpg',
+      'photo.jpg',
       'image/jpeg',
       { preserveColorProfile: true, preferFastVideoStrip: true }
     );
     const pngRes = await cleanImageBuffer(
       buildSamplePng({ withCabx: true }),
-      'arte.png',
+      'art.png',
       'image/png',
       { preserveColorProfile: true, preferFastVideoStrip: true }
     );
@@ -70,8 +70,8 @@ describe('zip-exporter', () => {
     const fileNames = Object.keys(loaded.files);
 
     expect(fileNames).toHaveLength(3);
-    expect(fileNames).toContain('foto_clean.jpg');
-    expect(fileNames).toContain('foto_clean (2).jpg');
-    expect(fileNames).toContain('arte_clean.png');
+    expect(fileNames).toContain('photo_clean.jpg');
+    expect(fileNames).toContain('photo_clean (2).jpg');
+    expect(fileNames).toContain('art_clean.png');
   });
 });

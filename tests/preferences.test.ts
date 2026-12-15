@@ -32,23 +32,23 @@ function createMemoryStorage(): Storage {
 }
 
 describe('buildCleanFileName', () => {
-  it('mantém o nome original por padrão e aplica overrideExt quando fornecido', () => {
-    expect(buildCleanFileName('foto.jpg')).toBe('foto.jpg');
-    expect(buildCleanFileName('foto.avif', { overrideExt: 'png' })).toBe('foto.png');
-    expect(buildCleanFileName('semext')).toBe('semext');
+  it('keeps the original filename by default and applies overrideExt when provided', () => {
+    expect(buildCleanFileName('photo.jpg')).toBe('photo.jpg');
+    expect(buildCleanFileName('photo.avif', { overrideExt: 'png' })).toBe('photo.png');
+    expect(buildCleanFileName('noext')).toBe('noext');
   });
 
-  it('adiciona sufixo _clean quando addSuffix é true', () => {
-    expect(buildCleanFileName('foto.jpg', { addSuffix: true })).toBe('foto_clean.jpg');
-    expect(buildCleanFileName('foto.avif', { overrideExt: 'png', addSuffix: true })).toBe(
-      'foto_clean.png'
+  it('appends _clean suffix when addSuffix is true', () => {
+    expect(buildCleanFileName('photo.jpg', { addSuffix: true })).toBe('photo_clean.jpg');
+    expect(buildCleanFileName('photo.avif', { overrideExt: 'png', addSuffix: true })).toBe(
+      'photo_clean.png'
     );
-    expect(buildCleanFileName('semext', { addSuffix: true })).toBe('semext_clean');
+    expect(buildCleanFileName('noext', { addSuffix: true })).toBe('noext_clean');
   });
 });
 
 describe('preferences (localStorage)', () => {
-  it('retorna padrão (addCleanSuffix: false) quando storage está vazio ou inválido', () => {
+  it('returns defaults (addCleanSuffix: false) when storage is empty or invalid', () => {
     const storage = createMemoryStorage();
     expect(loadPreferences(storage)).toEqual(DEFAULT_PREFERENCES);
 
@@ -56,7 +56,7 @@ describe('preferences (localStorage)', () => {
     expect(loadPreferences(storage)).toEqual(DEFAULT_PREFERENCES);
   });
 
-  it('salva e restaura addCleanSuffix corretamente', () => {
+  it('persists and restores addCleanSuffix accurately', () => {
     const storage = createMemoryStorage();
     savePreferences({ addCleanSuffix: true }, storage);
     expect(loadPreferences(storage)).toEqual({ addCleanSuffix: true });

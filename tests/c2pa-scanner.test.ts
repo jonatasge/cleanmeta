@@ -9,7 +9,7 @@ import {
 } from './fixtures/binary-builders';
 
 describe('c2pa-scanner', () => {
-  it('detecta C2PA (APP11), EXIF+GPS, XMP de IA, COM e dados pós-EOI em JPEG', () => {
+  it('detects C2PA (APP11), EXIF+GPS, AI XMP, COM, and post-EOI trailing bytes in JPEG', () => {
     const jpeg = buildSampleJpeg({
       withExif: true,
       withGps: true,
@@ -20,7 +20,7 @@ describe('c2pa-scanner', () => {
       withTrailingBytes: true,
     });
 
-    const report = scanMediaBuffer(jpeg, 'image/jpeg', 'foto-ia.jpg');
+    const report = scanMediaBuffer(jpeg, 'image/jpeg', 'ai-photo.jpg');
 
     expect(report.format).toBe('jpeg');
     expect(report.kind).toBe('image');
@@ -34,15 +34,15 @@ describe('c2pa-scanner', () => {
     expect(report.findings.some((f) => f.location.includes('APP2'))).toBe(false);
   });
 
-  it('retorna zero achados em JPEG limpo', () => {
+  it('returns zero findings for a clean JPEG', () => {
     const cleanJpeg = buildSampleJpeg({ withIcc: true });
-    const report = scanMediaBuffer(cleanJpeg, 'image/jpeg', 'limpo.jpg');
+    const report = scanMediaBuffer(cleanJpeg, 'image/jpeg', 'clean.jpg');
     expect(report.findings).toHaveLength(0);
     expect(report.hasAiSignature).toBe(false);
     expect(report.hasGpsData).toBe(false);
   });
 
-  it('detecta caBX (C2PA), eXIf (GPS), XMP e prompt Stable Diffusion em PNG', () => {
+  it('detects caBX (C2PA), eXIf (GPS), XMP, and Stable Diffusion prompt chunks in PNG', () => {
     const png = buildSamplePng({
       withCabx: true,
       withExif: true,
@@ -64,7 +64,7 @@ describe('c2pa-scanner', () => {
     expect(report.countsByCategory.CONTAINER_META).toBe(1);
   });
 
-  it('detecta EXIF, XMP e JUMB (C2PA) em WebP', () => {
+  it('detects EXIF, XMP, and JUMB (C2PA) chunks in WebP', () => {
     const webp = buildSampleWebp({
       withIccp: true,
       withExif: true,
@@ -80,7 +80,7 @@ describe('c2pa-scanner', () => {
     expect(report.countsByCategory.C2PA).toBe(1);
   });
 
-  it('detecta boxes UUID C2PA, UUID Adobe XMP e udta/meta/ilst em MP4', () => {
+  it('detects C2PA UUID, Adobe XMP UUID, and udta/meta/ilst boxes in MP4', () => {
     const { bytes } = buildSampleMp4({
       moovBeforeMdat: true,
       withC2paUuid: true,
@@ -88,7 +88,7 @@ describe('c2pa-scanner', () => {
       withUdtaMeta: true,
     });
 
-    const report = scanMediaBuffer(bytes, 'video/mp4', 'video-ia.mp4');
+    const report = scanMediaBuffer(bytes, 'video/mp4', 'ai-video.mp4');
     expect(report.format).toBe('mp4');
     expect(report.kind).toBe('video');
     expect(report.hasAiSignature).toBe(true);
@@ -97,7 +97,7 @@ describe('c2pa-scanner', () => {
     expect(report.countsByCategory.CONTAINER_META).toBeGreaterThanOrEqual(1);
   });
 
-  it('detecta tags EBML em WebM com assinatura C2PA', () => {
+  it('detects EBML tags containing C2PA signature in WebM', () => {
     const webm = buildSampleWebm({ withAiTag: true });
     const report = scanMediaBuffer(webm, 'video/webm', 'clip.webm');
 
@@ -107,12 +107,16 @@ describe('c2pa-scanner', () => {
     expect(report.countsByCategory.C2PA).toBe(1);
   });
 
-  it('lida com buffer vazio ou desconhecido sem lançar exceção', () => {
-    const empty = scanMediaBuffer(new Uint8Array(0), '', 'vazio.bin');
+  it('handles empty or unknown buffers without throwing', () => {
+    const empty = scanMediaBuffer(new Uint8Array(0), '', 'empty.bin');
     expect(empty.findings).toHaveLength(0);
     expect(empty.warnings.length).toBeGreaterThan(0);
 
-    const detected = detectMediaFormat(new Uint8Array([1, 2, 3, 4]), 'application/octet-stream', 'x.bin');
+    const detected = detectMediaFormat(
+      new Uint8Array([1, 2, 3, 4]),
+      'application/octet-stream',
+      'x.bin'
+    );
     expect(detected.format).toBe('unknown');
   });
 });

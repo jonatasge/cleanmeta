@@ -14,7 +14,7 @@ import {
 } from './fixtures/binary-builders';
 
 describe('image-cleaner', () => {
-  it('remove C2PA, EXIF, XMP, COM e dados pós-EOI em JPEG preservando ICC', async () => {
+  it('strips C2PA, EXIF, XMP, COM, and post-EOI data from JPEG while preserving ICC', async () => {
     const dirtyJpeg = buildSampleJpeg({
       withExif: true,
       withGps: true,
@@ -25,7 +25,7 @@ describe('image-cleaner', () => {
       withTrailingBytes: true,
     });
 
-    const result = await cleanImageBuffer(dirtyJpeg, 'foto.jpg', 'image/jpeg', {
+    const result = await cleanImageBuffer(dirtyJpeg, 'photo.jpg', 'image/jpeg', {
       preserveColorProfile: true,
       preferFastVideoStrip: true,
     });
@@ -42,14 +42,14 @@ describe('image-cleaner', () => {
     expect(result.bytes[result.bytes.length - 1]).toBe(0xd9);
   });
 
-  it('remove ICC_PROFILE em JPEG quando preserveColorProfile é false', () => {
+  it('strips ICC_PROFILE from JPEG when preserveColorProfile is false', () => {
     const jpegWithIcc = buildSampleJpeg({ withIcc: true, withC2pa: true });
     const cleaned = stripJpegLossless(jpegWithIcc, false);
     expect(indexOfAscii(cleaned, 'ICC_PROFILE')).toBe(-1);
     expect(scanMediaBuffer(cleaned, 'image/jpeg').findings).toHaveLength(0);
   });
 
-  it('remove caBX, eXIf, XMP, prompts de IA e dados pós-IEND em PNG', async () => {
+  it('strips caBX, eXIf, XMP, AI prompts, and post-IEND data from PNG', async () => {
     const dirtyPng = buildSamplePng({
       withCabx: true,
       withExif: true,
@@ -59,7 +59,7 @@ describe('image-cleaner', () => {
       withTrailingBytes: true,
     });
 
-    const result = await cleanImageBuffer(dirtyPng, 'arte.png', 'image/png', {
+    const result = await cleanImageBuffer(dirtyPng, 'art.png', 'image/png', {
       preserveColorProfile: true,
       preferFastVideoStrip: true,
     });
@@ -75,7 +75,7 @@ describe('image-cleaner', () => {
     expect(indexOfAscii(noIcc, 'iCCP')).toBe(-1);
   });
 
-  it('remove EXIF, XMP e JUMB em WebP e atualiza flags VP8X e tamanho RIFF', () => {
+  it('strips EXIF, XMP, and JUMB from WebP and updates VP8X flags and RIFF size', () => {
     const dirtyWebp = buildSampleWebp({
       withIccp: true,
       withExif: true,
